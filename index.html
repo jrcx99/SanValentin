@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J & Y</title>
+
+<style>
+:root{
+  --bg1:#1a0f2e;
+  --bg2:#2a1646;
+  --pink:#ff6fa5;
+  --paper:#fff1f6;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+
+body{
+  height:100vh;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  overflow:hidden;
+}
+
+/* pantallas */
+.screen{
+  position:absolute;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(25px);
+  transition:.6s;
+}
+.active{opacity:1;pointer-events:auto;transform:none}
+
+/* login */
+.box{
+  background:rgba(255,255,255,.08);
+  padding:40px;
+  border-radius:20px;
+  backdrop-filter:blur(12px);
+}
+input{
+  font-size:26px;
+  text-align:center;
+  width:140px;
+  padding:10px;
+  margin-top:15px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.15);
+  color:white;
+}
+button{
+  margin-top:18px;
+  padding:10px 25px;
+  border:none;
+  border-radius:30px;
+  background:var(--pink);
+  color:white;
+  cursor:pointer;
+}
+
+/* corazón */
+.heart{
+  width:170px;
+  cursor:pointer;
+  animation:beat 1.4s infinite;
+}
+@keyframes beat{
+  50%{transform:scale(1.15)}
+}
+
+/* carta */
+.letter{
+  background:var(--paper);
+  color:#5a2a3d;
+  padding:55px;
+  max-width:520px;
+  border-radius:16px;
+  box-shadow:0 30px 70px rgba(0,0,0,.4);
+  animation:fade .9s ease;
+}
+@keyframes fade{from{opacity:0;transform:scale(.8)}}
+
+h2{margin-bottom:20px;color:#c2185b}
+p{line-height:1.7;margin-bottom:14px}
+
+.timer{
+  margin-top:25px;
+  border:2px dashed #ff9ac4;
+  padding:14px;
+  border-radius:12px;
+  background:#ffe4ef;
+  color:#c2185b;
+}
+</style>
+</head>
+<body>
+
+<!-- AUDIO -->
+<audio id="music" loop preload="auto">
+  <source src="cancion.m4a" type="audio/mp4">
+</audio>
+
+<!-- LOGIN -->
+<div id="login" class="screen active">
+  <div class="box">
+    <h1>J & Y</h1>
+    <input id="code" maxlength="3" placeholder="***">
+    <br>
+    <button onclick="enter()">Entrar</button>
+  </div>
+</div>
+
+<!-- CORAZON -->
+<div id="heart" class="screen">
+<svg class="heart" viewBox="0 0 32 29.6" onclick="openLetter()">
+<path fill="#ff6fa5" d="M23.6,0c-3.4,0-6.4,2.1-7.6,5.1C14.8,2.1,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,16,21.2,16,21.2S32,17.8,32,8.4C32,3.8,28.2,0,23.6,0z"/>
+</svg>
+<p>Toca el corazón</p>
+</div>
+
+<!-- CARTA -->
+<div id="letter" class="screen">
+<div class="letter">
+<h2>J & Y</h2>
+
+<p>Felicidades por llegar hasta aquí. No era una prueba cualquiera, era solo una excusa más para recordarte que desde el primer día mi corazón aprendió un nuevo lenguaje.</p>
+
+<p>No hizo falta descifrarlo mucho: el resultado siempre fue <b>I Love You</b>.</p>
+
+<p><b>143</b> no es solo un número, es la forma más bonita que encontré de decirte que <b>te elijo, hoy y siempre</b>.</p>
+
+<div class="timer">
+<strong>Nuestra historia lleva latiendo</strong>
+<div id="time"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+function show(a,b){
+  document.getElementById(a).classList.remove("active");
+  document.getElementById(b).classList.add("active");
+}
+
+function enter(){
+  if(document.getElementById("code").value==="143"){
+    show("login","heart");
+  }
+}
+
+/* desbloquear audio móvil */
+let audioReady=false;
+function unlockAudio(){
+ if(audioReady) return;
+ const m=document.getElementById("music");
+ m.volume=0;
+ m.play().then(()=>{
+   m.pause();
+   m.currentTime=0;
+   audioReady=true;
+ }).catch(()=>{});
+}
+document.addEventListener("touchstart",unlockAudio,{once:true});
+document.addEventListener("click",unlockAudio,{once:true});
+
+function openLetter(){
+ show("heart","letter");
+
+ const music=document.getElementById("music");
+ music.volume=0.35;
+ music.play().catch(()=>{});
+
+ startTimer();
+}
+
+/* contador */
+function startTimer(){
+ const start=new Date("2024-01-01");
+ const el=document.getElementById("time");
+
+ setInterval(()=>{
+   const now=new Date();
+   const diff=now-start;
+
+   const d=Math.floor(diff/86400000);
+   const h=Math.floor(diff/3600000)%24;
+   const m=Math.floor(diff/60000)%60;
+   const s=Math.floor(diff/1000)%60;
+
+   el.textContent=`${d} días ${h}h ${m}m ${s}s`;
+ },1000);
+}
+</script>
+
+</body>
+</html>
